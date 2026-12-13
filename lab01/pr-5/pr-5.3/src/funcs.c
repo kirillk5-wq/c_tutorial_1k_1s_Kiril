@@ -6,158 +6,128 @@ double f(double x)
     return exp(x / 2.0) * sin(4.0 * x);
 }
 
-enum Method
-{
-    LEFT,
-    RIGHT,
-    MIDDLE,
-    TRAPEZOID,
-    SIMPSON
-};
-
-static double integrate(double a, double b, int n, enum Method method)
+static double left(double a, double b, int n)
 {
     double h = (b - a) / n;
-    double sum = 0.0;
+    double sum = 0;
 
-    if (method == LEFT)
-    {
-        for (int i = 0; i < n; i++)
-            sum += f(a + i * h);
+    for (int i = 0; i < n; i++)
+        sum += f(a + i * h);
 
-        return sum * h;
-    }
-
-    if (method == RIGHT)
-    {
-        for (int i = 1; i <= n; i++)
-            sum += f(a + i * h);
-
-        return sum * h;
-    }
-
-    if (method == MIDDLE)
-    {
-        for (int i = 0; i < n; i++)
-            sum += f(a + (i + 0.5) * h);
-
-        return sum * h;
-    }
-
-    if (method == TRAPEZOID)
-    {
-        sum = (f(a) + f(b)) / 2.0;
-
-        for (int i = 1; i < n; i++)
-            sum += f(a + i * h);
-
-        return sum * h;
-    }
-
-    if (method == SIMPSON)
-    {
-        sum = f(a) + f(b);
-
-        for (int i = 1; i < n; i++)
-        {
-            if (i % 2 == 0)
-                sum += 2.0 * f(a + i * h);
-            else
-                sum += 4.0 * f(a + i * h);
-        }
-
-        return sum * h / 3.0;
-    }
-
-    return 0.0;
+    return sum * h;
 }
 
-static double calculate(double a, double b, double eps,
-    int* nUsed, enum Method method, int order)
+static double right(double a, double b, int n)
 {
-    int n = 2;
+    double h = (b - a) / n;
+    double sum = 0;
 
-    double previous = integrate(a, b, n, method);
-    double previousExtrapolated = 0.0;
-    int hasExtrapolated = 0;
+    for (int i = 1; i <= n; i++)
+        sum += f(a + i * h);
 
-    while (n < 16777216)
+    return sum * h;
+}
+
+static double middle(double a, double b, int n)
+{
+    double h = (b - a) / n;
+    double sum = 0;
+
+    for (int i = 0; i < n; i++)
+        sum += f(a + (i + 0.5) * h);
+
+    return sum * h;
+}
+
+static double trapezoid(double a, double b, int n)
+{
+    double h = (b - a) / n;
+    double sum = (f(a) + f(b)) / 2.0;
+
+    for (int i = 1; i < n; i++)
+        sum += f(a + i * h);
+
+    return sum * h;
+}
+
+static double parabola(double a, double b, int n)
+{
+    double h = (b - a) / n;
+    double sum = f(a) + f(b);
+
+    for (int i = 1; i < n; i++)
     {
-        n *= 2;
-
-        double current = integrate(a, b, n, method);
-        double result;
-        double error;
-
-        if (order == 1)
-        {
-            result = 2.0 * current - previous;
-
-            if (hasExtrapolated)
-            {
-                error = fabs(result - previousExtrapolated) / 3.0;
-
-                if (error <= eps)
-                {
-                    *nUsed = n;
-                    return result;
-                }
-            }
-
-            previousExtrapolated = result;
-            hasExtrapolated = 1;
-        }
+        if (i % 2 == 0)
+            sum += 2 * f(a + i * h);
         else
-        {
-            error = fabs(current - previous) /
-                (pow(2.0, order) - 1.0);
+            sum += 4 * f(a + i * h);
+    }
 
-            if (error <= eps)
-            {
-                *nUsed = n;
-                return current;
-            }
-        }
+    return sum * h / 3.0;
+}
+
+typedef double (*IntegrationFunction)(double, double, int);
+
+static double calculate(
+    double a, double b,
+    double eps, int* n,
+    IntegrationFunction method,
+    int order)
+{
+    *n = 2;
+
+    double previous = method(a, b, *n);
+
+    while (*n < 16777216)
+    {
+        *n *= 2;
+
+        double current = method(a, b, *n);
+
+        double error = fabs(current - previous) /
+            (pow(2.0, order) - 1.0);
+
+        if (error <= eps)
+            return current;
 
         previous = current;
     }
 
-    *nUsed = n;
-    return integrate(a, b, n, method);
+    return previous;
 }
 
 double leftRectangles(double a, double b, double eps, int* n)
 {
-    return calculate(a, b, eps, n, LEFT, 1);
+    return calculate(a, b, eps, n, left, 1);
 }
 
 double rightRectangles(double a, double b, double eps, int* n)
 {
-    return calculate(a, b, eps, n, RIGHT, 1);
+    return calculate(a, b, eps, n, right, 1);
 }
 
 double middleRectangles(double a, double b, double eps, int* n)
 {
-    return calculate(a, b, eps, n, MIDDLE, 2);
+    return calculate(a, b, eps, n, middle, 2);
 }
 
 double trapezoids(double a, double b, double eps, int* n)
 {
-    return calculate(a, b, eps, n, TRAPEZOID, 2);
+    return calculate(a, b, eps, n, trapezoid, 2);
 }
 
 double simpson(double a, double b, double eps, int* n)
 {
-    return calculate(a, b, eps, n, SIMPSON, 4);
+    return calculate(a, b, eps, n, parabola, 4);
 }
 
 double exactIntegral(double a, double b)
 {
     double fb = exp(b / 2.0) *
-        (2.0 * sin(4.0 * b) - 16.0 * cos(4.0 * b)) / 65.0;
+        (2 * sin(4 * b) - 16 * cos(4 * b)) / 65.0;
 
     double fa = exp(a / 2.0) *
-        (2.0 * sin(4.0 * a) - 16.0 * cos(4.0 * a)) / 65.0;
+        (2 * sin(4 * a) - 16 * cos(4 * a)) / 65.0;
 
     return fb - fa;
 }
