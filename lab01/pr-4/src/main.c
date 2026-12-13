@@ -1,8 +1,5 @@
 #include "app.h"
 
-SetConsoleCP(65001);
-SetConsoleOutputCP(65001);
-
 int main() {
     char sentence[500];
     char longest[100] = "";
