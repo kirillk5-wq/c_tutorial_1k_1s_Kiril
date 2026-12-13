@@ -8,19 +8,23 @@ int main() {
     printf("Enter sentence: ");
     fgets(sentence, sizeof(sentence), stdin);
 
-    int maxLength = 0;
+    int max = 0;
     int length = 0, j = 0;
 
-    for (int i = 0; ; i++) {
+    for (int i = 0; ; i++) 
+    {
         if (sentence[i] != ' ' && sentence[i] != '\n' && sentence[i] != '\0') {
             word[j++] = sentence[i];
         }
-        else {
+
+        else
+        {
             word[j] = '\0';
             length = strlen(word);
 
-            if (length > maxLength) {
-                maxLength = length;
+            if (length > max)
+            {
+                max = length;
                 strcpy(longest, word);
             }
 
@@ -31,7 +35,7 @@ int main() {
     }
 
     printf("Longest word: %s\n", longest);
-    printf("Word length: %d\n", maxLength);
+    printf("Word length: %d\n", max);
 
     return 0;
 }
