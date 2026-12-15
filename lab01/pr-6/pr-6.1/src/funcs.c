@@ -1,4 +1,4 @@
-#include "funcs.h"
+#include "app.h"
 
 void print_student(const STUDENT* student)
 {

@@ -1,8 +1,6 @@
 #ifndef FUNCS_H
 #define FUNCS_H
 
-#include "app.h"
-
 #ifdef __linux__
 int stricmp(char const* s1, char const* s2);
 #endif
