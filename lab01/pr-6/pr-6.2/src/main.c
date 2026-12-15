@@ -1,5 +1,4 @@
 #include "app.h"
-#include "funcs.h"
 
 int main()
 {

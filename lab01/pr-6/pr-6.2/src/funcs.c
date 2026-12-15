@@ -1,5 +1,4 @@
 #include "app.h"
-#include "funcs.h"
 
 void removeSentences(const char* text, const char* word)
 {
