@@ -3,41 +3,35 @@
 
 int main()
 {
-    double a = 0;
-    double b = 1;
-    double eps = 0.000001;
+    FILE* file;
+    char text[MAX_TEXT];
+    char word[MAX_WORD];
 
-    int iterations;
+    file = fopen("C:\\Users\\kiril\\Desktop\\txt.txt", "r");
 
-    double root;
+    if (file == NULL)
+    {
+        printf("Failed to open file!\n");
+        return 1;
+    }
 
-    printf("Equation: 2^x + 5x - 3 = 0\n");
-    printf("Precision: %lf\n\n", eps);
+    fread(text, sizeof(char), MAX_TEXT - 1, file);
+    text[MAX_TEXT - 1] = '\0';
 
-    root = bisection(a, b, eps, &iterations);
-    printf("Bisection method:\n");
-    printf("Root = %.10lf\n", root);
-    printf("Iterations = %d\n\n", iterations);
+    fclose(file);
 
-    root = simpleIteration(0.5, eps, &iterations);
-    printf("Simple iteration method:\n");
-    printf("Root = %.10lf\n", root);
-    printf("Iterations = %d\n\n", iterations);
+    printf("Enter a word: ");
+    scanf("%99s", word);
 
-    root = chord(a, b, eps, &iterations);
-    printf("Chord method:\n");
-    printf("Root = %.10lf\n", root);
-    printf("Iterations = %d\n\n", iterations);
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+    setlocale(LC_ALL, ".UTF8");
 
-    root = newton(0.5, eps, &iterations);
-    printf("Newton method:\n");
-    printf("Root = %.10lf\n", root);
-    printf("Iterations = %d\n\n", iterations);
+    printf("\nSentences without the entered word:\n");
 
-    root = secant(0, 1, eps, &iterations);
-    printf("Secant method:\n");
-    printf("Root = %.10lf\n", root);
-    printf("Iterations = %d\n", iterations);
+    removeSentences(text, word);
+
+    printf("\n");
 
     return 0;
 }

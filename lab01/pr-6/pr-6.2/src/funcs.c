@@ -1,130 +1,46 @@
 #include "app.h"
 #include "funcs.h"
 
-double f(double x)
+void removeSentences(const char* text, const char* word)
 {
-    return pow(2, x) + 5 * x - 3;
-}
+    char sentence[MAX_TEXT];
+    char lowerSentence[MAX_TEXT];
+    char lowerWord[MAX_WORD];
 
-double df(double x)
-{
-    return pow(2, x) * log(2) + 5;
-}
+    int j = 0;
 
-double bisection(double a, double b, double eps, int* iterations)
-{
-    int i = 0;
-    double c;
+    int i;
+    for (i = 0; word[i] != '\0'; i++)
+        lowerWord[i] = tolower((unsigned char)word[i]);
 
-    while ((b - a) / 2 > eps && i < 10000)
+    lowerWord[i] = '\0';
+
+    for (int i = 0; ; i++)
     {
-        c = (a + b) / 2;
+        if (text[i] == '.' || text[i] == '!' ||
+            text[i] == '?' || text[i] == '\0')
+        {
+            sentence[j] = '\0';
 
-        if (f(a) * f(c) < 0)
-            b = c;
+            for (int k = 0; k <= j; k++)
+                lowerSentence[k] =
+                tolower((unsigned char)sentence[k]);
+
+            if (strstr(lowerSentence, lowerWord) == NULL)
+            {
+                if (j > 0)
+                    printf("%s%c ", sentence, text[i]);
+            }
+
+            j = 0;
+
+            if (text[i] == '\0')
+                break;
+        }
         else
-            a = c;
-
-        i++;
+        {
+            if (j < MAX_TEXT - 1)
+                sentence[j++] = text[i];
+        }
     }
-
-    *iterations = i;
-    return (a + b) / 2;
-}
-
-double simpleIteration(double x0, double eps, int* iterations)
-{
-    double x1;
-    int i = 0;
-
-    do
-    {
-        x1 = (3 - pow(2, x0)) / 5;
-
-        i++;
-
-        if (fabs(x1 - x0) < eps)
-            break;
-
-        x0 = x1;
-
-    } while (i < 10000);
-
-    *iterations = i;
-    return x1;
-}
-
-double chord(double a, double b, double eps, int* iterations)
-{
-    double x;
-    int i = 0;
-
-    do
-    {
-        x = a - f(a) * (b - a) / (f(b) - f(a));
-
-        if (fabs(f(x)) < eps)
-            break;
-
-        if (f(a) * f(x) < 0)
-            b = x;
-        else
-            a = x;
-
-        i++;
-
-    } while (i < 10000);
-
-    *iterations = i;
-    return x;
-}
-
-double newton(double x0, double eps, int* iterations)
-{
-    double x1;
-    int i = 0;
-
-    do
-    {
-        x1 = x0 - f(x0) / df(x0);
-
-        i++;
-
-        if (fabs(x1 - x0) < eps)
-            break;
-
-        x0 = x1;
-
-    } while (i < 10000);
-
-    *iterations = i;
-    return x1;
-}
-
-double secant(double x0, double x1, double eps, int* iterations)
-{
-    double x2;
-    int i = 0;
-
-    do
-    {
-        double denominator = f(x1) - f(x0);
-
-        if (fabs(denominator) < 1e-15)
-            break;
-
-        x2 = x1 - f(x1) * (x1 - x0) / denominator;
-
-        i++;
-
-        if (fabs(x2 - x1) < eps)
-            break;
-
-        x0 = x1;
-        x1 = x2;
-
-    } while (i < 10000);
-
-    *iterations = i;
-    return x2;
 }
