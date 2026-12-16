@@ -1,55 +1,40 @@
 #include "app.h"
-#include "funcs.h"
 
-int main()
-{
-    double a = 2.0;
-    double b = 6.0;
-    double eps = 1e-7;
+int main() {
+    int choice;
 
-    int n;
-    double result;
-    double exact = exactIntegral(a, b);
+    do {
+        printf("\n========== Client Base ==========\n");
+        printf("1. Add New Client\n");
+        printf("2. Clients with Purchases of Over 1000$\n");
+        printf("3. Most Frequent Customer(s)\n");
+        printf("0. Exit\n");
+        printf("Your Choice: ");
 
-    printf("Integral: from 2 to 6 exp(x/2)*sin(4x) dx\n");
-    printf("Precision: %.10g\n\n", eps);
+        scanf("%d", &choice);
 
-    printf("Exact result: %.12lf\n\n", exact);
+        switch (choice) {
+        case 1:
+            addClient();
+            break;
 
-    result = leftRectangles(a, b, eps, &n);
+        case 2:
+            showExpensiveClients();
+            break;
 
-    printf("Left rectangles:\n");
-    printf("Result: %.12lf\n", result);
-    printf("Error: %.12lf\n", fabs(result - exact));
-    printf("Subintervals: %d\n\n", n);
+        case 3:
+            showFrequentClients();
+            break;
 
-    result = rightRectangles(a, b, eps, &n);
+        case 0:
+            printf("Exiting program...\n");
+            break;
 
-    printf("Right rectangles:\n");
-    printf("Result: %.12lf\n", result);
-    printf("Error: %.12lf\n", fabs(result - exact));
-    printf("Subintervals: %d\n\n", n);
+        default:
+            printf("Invalid choice!\n");
+        }
 
-    result = middleRectangles(a, b, eps, &n);
-
-    printf("Middle rectangles:\n");
-    printf("Result: %.12lf\n", result);
-    printf("Error: %.12lf\n", fabs(result - exact));
-    printf("Subintervals: %d\n\n", n);
-
-    result = trapezoids(a, b, eps, &n);
-
-    printf("Trapezoidal method:\n");
-    printf("Result: %.12lf\n", result);
-    printf("Error: %.12lf\n", fabs(result - exact));
-    printf("Subintervals: %d\n\n", n);
-
-    result = simpson(a, b, eps, &n);
-
-    printf("Simpson's method:\n");
-    printf("Result: %.12lf\n", result);
-    printf("Error: %.12lf\n", fabs(result - exact));
-    printf("Subintervals: %d\n\n", n);
+    } while (choice != 0);
 
     return 0;
 }

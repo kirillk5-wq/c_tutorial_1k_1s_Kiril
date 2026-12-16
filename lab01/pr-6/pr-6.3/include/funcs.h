@@ -1,15 +1,25 @@
-#ifndef FUNCTIONS_H
-#define FUNCTIONS_H
+#ifndef FUNCS_H
+#define FUNCS_H
 
-double f(double x);
+#define NAME_SIZE 100
+#define PHONE_SIZE 20
+#define DATE_SIZE 20
+#define MAX_PRODUCTS 20
+#define PRODUCT_SIZE 50
 
-double leftRectangles(double a, double b, double eps, int* n);
-double rightRectangles(double a, double b, double eps, int* n);
-double middleRectangles(double a, double b, double eps, int* n);
+typedef struct {
+    char name[NAME_SIZE];
+    char phone[PHONE_SIZE];
+    char date[DATE_SIZE];
 
-double trapezoids(double a, double b, double eps, int* n);
-double simpson(double a, double b, double eps, int* n);
+    int productCount;
 
-double exactIntegral(double a, double b);
+    char products[MAX_PRODUCTS][PRODUCT_SIZE];
+    double prices[MAX_PRODUCTS];
+} Client;
+
+void addClient();
+void showExpensiveClients();
+void showFrequentClients();
 
 #endif

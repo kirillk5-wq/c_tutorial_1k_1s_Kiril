@@ -1,4 +1,4 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#icnlude "funcs.h"
+#include "funcs.h"
