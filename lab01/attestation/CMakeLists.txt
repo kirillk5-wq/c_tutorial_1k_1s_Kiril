@@ -1,0 +1,5 @@
+add_subdirectory("att01")
+add_subdirectory("att02")
+add_subdirectory("att03")
+add_subdirectory("att04")
+add_subdirectory("att05")
